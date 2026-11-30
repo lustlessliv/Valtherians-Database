@@ -74,7 +74,7 @@ export const WELCOME = {
   joinTitle: "Bergabung dengan komunitas",
   joinLinks: [
     { label: "WhatsApp", url: "https://chat.whatsapp.com/CIvyrn2EtIfBMOKtJklldc?s=cl&p=a&iam=2" },
-    { label: "Discord", url: "https://discord.gg/tYBkJMvXK" },
+    { label: "Discord", url: "https://discord.gg/QNkrHVPs2S" },
   ],
   infoTitle: "Informasi Legion",
   infoLinks: [
