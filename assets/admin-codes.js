@@ -49,9 +49,10 @@ function render() {
   for (const c of shown) {
     const tr = el("tr");
     const cap = c.max_uses == null ? "∞" : fmt.format(c.max_uses);
-    const status = c.use_count
+    const waiting = c.opens_at && new Date(c.opens_at) > Date.now();
+    const status = (waiting ? `Dibuka ${fmtDate(c.opens_at)} • ` : "") + (c.use_count
       ? `${fmt.format(c.use_count)}/${cap} ID • terakhir ${c.redeemed_by} (${fmtDate(c.redeemed_at)})`
-      : `Tersedia (0/${cap})`;
+      : `Tersedia (0/${cap})`);
     const act = el("td", "actions");
     if (c.use_count > 0) {
       const det = el("button", "btn small", openCode === c.code ? "Tutup" : "Rincian");
@@ -124,6 +125,8 @@ $("#code-form").addEventListener("submit", async (ev) => {
   if ($("#c-batch-on").checked && !batch) return toast("Isi nama batch.", true);
   const custom = $("#c-custom").value.trim().toUpperCase();
   const note = $("#c-note").value.trim().slice(0, 80) || null;
+  const opensRaw = $("#c-opens").value;
+  const opensAt = opensRaw ? new Date(`${opensRaw}:00+07:00`).toISOString() : null;
 
   if (!Number.isInteger(points) || points < 1) return toast(`${LABELS.points} harus angka 1 atau lebih.`, true);
   if (!Number.isInteger(qty) || qty < 1 || qty > 100) return toast("Jumlah kode 1 sampai 100.", true);
@@ -137,7 +140,7 @@ $("#code-form").addEventListener("submit", async (ev) => {
 
   const made = new Set();
   while (made.size < qty) made.add(custom || randomCode());
-  const rows = [...made].map((code) => ({ code, points, note, max_uses: maxUses, batch }));
+  const rows = [...made].map((code) => ({ code, points, note, max_uses: maxUses, batch, opens_at: opensAt }));
 
   const { error } = await sb.from("redeem_codes").insert(rows);
   if (error) return toast(error.code === "23505" ? "Kode itu sudah ada." : error.message, true);
@@ -146,6 +149,7 @@ $("#code-form").addEventListener("submit", async (ev) => {
   $("#c-output").hidden = false;
   $("#c-output-actions").hidden = false;
   $("#c-custom").value = "";
+  $("#c-opens").value = "";
   $("#c-qty").disabled = false;
   $("#c-custom-hint").hidden = true;
   toast(`${fmt.format(rows.length)} kode dibuat.`);
