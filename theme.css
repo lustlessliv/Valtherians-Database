@@ -41,13 +41,14 @@ a { color: inherit; }
   --bw: clamp(46px, 11vw, 96px);
   position: relative; max-width: 760px; margin: 0 auto;
   padding: 36px calc(var(--bw) + 26px);
+  min-height: calc(var(--bw) * 2.5 + 28px);
   border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
   background: radial-gradient(90% 75% at 50% 0%, #333947 0%, #262d3d 28%, #121a2f 62%, #080f1f 100%);
 }
 .hero-card .banner { position: absolute; top: 20px; width: var(--bw); height: auto; }
 .hero-card .banner.left { left: 20px; }
 .hero-card .banner.right { right: 20px; }
-.hero-logo { display: block; margin: 0 auto 4px; width: clamp(64px, 18vw, 96px); height: auto; }
+.hero-logo { display: block; margin: 0 auto 4px; width: clamp(52px, 15vw, 135px); height: auto; }
 .eyebrow {
   margin: 10px 0 6px; font-size: .72rem; letter-spacing: .28em;
   text-transform: uppercase; color: var(--muted);
