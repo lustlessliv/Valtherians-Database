@@ -1,7 +1,7 @@
 export const SITE = {
   logo: "Valthera.png",
-  bannerLeft: "banner.svg",
-  bannerRight: "banner.svg",
+  bannerLeft: "banner.png",
+  bannerRight: "banner.png",
 
   brand: "Valthera",
   eyebrow: "Imperium of Aldervane",
