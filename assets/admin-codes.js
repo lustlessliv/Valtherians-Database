@@ -8,6 +8,9 @@ const SHOW_LIMIT = 200;
 
 let codes = [];
 let filter = "all";
+let group = null;
+const OTHER = "\u0000lainnya", ALL = "\u0000semua";
+const groupKey = (c) => (c.batch ? c.batch.toLowerCase() : OTHER);
 let tm;
 
 function toast(msg, isError = false) {
@@ -36,7 +39,10 @@ let logs = [];
 function render() {
   const body = $("#codes-body");
   body.replaceChildren();
-  const list = codes.filter((c) => (filter === "free" ? isFree(c) : filter === "used" ? c.use_count > 0 : true));
+  const groups = buildGroups();
+  const inGroup = (c) => group === ALL || groupKey(c) === group;
+  const inTab = codes.filter(inGroup);
+  const list = inTab.filter((c) => (filter === "free" ? isFree(c) : filter === "used" ? c.use_count > 0 : true));
   const shown = list.slice(0, SHOW_LIMIT);
 
   if (!shown.length) {
@@ -75,13 +81,43 @@ function render() {
       body.append(dr);
     }
   }
-  const free = codes.filter(isFree).length;
+  const free = inTab.filter(isFree).length;
   $("#codes-note").textContent =
-    `${fmt.format(codes.length)} kode • ${fmt.format(free)} masih bisa dipakai` +
+    `${fmt.format(inTab.length)} kode • ${fmt.format(free)} masih bisa dipakai` +
     (list.length > SHOW_LIMIT ? ` • menampilkan ${SHOW_LIMIT} terbaru` : "");
 
   const names = [...new Set(codes.map((c) => c.batch).filter(Boolean))];
   $("#c-batches").replaceChildren(...names.map((n) => { const o = el("option"); o.value = n; return o; }));
+}
+
+function buildGroups() {
+  const map = new Map();
+  for (const c of codes) {
+    const k = groupKey(c);
+    if (!map.has(k)) map.set(k, { key: k, label: c.batch || "Lainnya", count: 0 });
+    map.get(k).count++;
+  }
+  const arr = [...map.values()].sort((a, b) => (a.key === OTHER) - (b.key === OTHER));
+  if (group === null || (group !== ALL && !map.has(group))) group = arr.length ? arr[0].key : ALL;
+  const sel = batchSelect();
+  sel.replaceChildren(
+    ...arr.map((g) => new Option(`${g.label} (${g.count})`, g.key)),
+    new Option(`Semua (${codes.length})`, ALL)
+  );
+  sel.value = group;
+  return arr;
+}
+
+function batchSelect() {
+  let sel = $("#c-batch-tab");
+  if (!sel) {
+    sel = el("select");
+    sel.id = "c-batch-tab";
+    sel.setAttribute("aria-label", "Pilih batch");
+    $("#c-filter").before(sel);
+    sel.addEventListener("change", () => { group = sel.value; openCode = null; render(); });
+  }
+  return sel;
 }
 
 async function toggleDetail(c) {
@@ -145,6 +181,7 @@ $("#code-form").addEventListener("submit", async (ev) => {
   const { error } = await sb.from("redeem_codes").insert(rows);
   if (error) return toast(error.code === "23505" ? "Kode itu sudah ada." : error.message, true);
 
+  group = batch ? batch.toLowerCase() : OTHER;
   $("#c-output").value = rows.map((r) => r.code).join("\n");
   $("#c-output").hidden = false;
   $("#c-output-actions").hidden = false;
