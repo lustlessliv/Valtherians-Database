@@ -361,6 +361,7 @@ $("#ren-form").addEventListener("submit", async (ev) => {
   if (!uid || !pin || !name) return say(out, "error", `Isi ${LABELS.id}, ${LABELS.pin}, dan nama baru terlebih dahulu.`);
   if (!configured) return say(out, "error", "Database belum dikonfigurasi (lihat README).");
 
+  if (!confirm(`Ganti nama menjadi "${name}"?\n\n${WELCOME.renameCooldownText}\nPastikan penulisannya sudah benar.`)) return;
   const btn = ev.target.querySelector("button");
   btn.disabled = true;
   const { data, error } = await sb.rpc("rename_member", { p_uid: uid, p_pin: pin, p_name: name });
